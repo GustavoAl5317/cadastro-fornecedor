@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestão de Fornecedores</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Gestão de Fornecedores</div>
+        <div class="page-sub">
+          Use as abas para cadastrar novos fornecedores, editar existentes e vincular contatos do Bitrix.
+        </div>
+      </div>
+      <div class="header-badge">App Local &middot; Bitrix24</div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="cadastro">Cadastro</button>
+      <button class="tab-btn" data-tab="edicao">Edição</button>
+      <button class="tab-btn" data-tab="status">Status</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-card">
+      <!-- TAB CADASTRO -->
+      <div class="tab-panel" id="tab-cadastro">
+        <div class="section-title">Cadastro de Fornecedores</div>
+        <div class="section-sub">
+          Na aba <strong>Cadastro</strong> você cria fornecedores novos. Se o CNPJ já existir, não será possível criar novamente.
+          <span class="badge-abainfo">Aba atual: Cadastro</span>
+        </div>
+
+        <div class="section-label-row">
+          <label class="required">CNPJ</label>
+          <span class="info-pill">Passo 1 &mdash; Consulta obrigatória</span>
+        </div>
+
+        <div class="cnpj-row">
+          <input type="text" id="cad-cnpj" placeholder="00.000.000/0000-00" />
+          <button class="primary" id="cad-btn-consulta-cnpj">Consultar CNPJ</button>
+        </div>
+        <div class="status" id="cad-status-cnpj"></div>
+
+        <hr />
+
+        <div class="section-label-row">
+          <div>
+            <label>Dados do fornecedor</label>
+            <div class="section-sub" style="margin-bottom:4px;">
+              Preencha ou revise as informações antes de salvar.
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label class="required">Razão Social</label>
+            <input type="text" id="cad-razaoSocial" placeholder="Razão social" />
+          </div>
+          <div>
+            <label>Nome Fantasia</label>
+            <input type="text" id="cad-nomeFantasia" placeholder="Nome fantasia" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>E-mail</label>
+            <input type="email" id="cad-email" placeholder="email@fornecedor.com" />
+          </div>
+          <div>
+            <label>Telefone</label>
+            <input type="text" id="cad-telefone" placeholder="(11) 99999-9999" />
+          </div>
+        </div>
+
+        <label>Inscrição Estadual (IE)</label>
+        <input type="text" id="cad-ie" placeholder="Digite a IE (se houver)" />
+
+        <hr />
+
+        <label>Endereço</label>
+        <div class="row-4">
+          <div>
+            <label>CEP</label>
+            <input type="text" id="cad-end_cep" placeholder="00000-000" />
+          </div>
+          <div>
+            <label>Logradouro</label>
+            <input type="text" id="cad-end_logradouro" placeholder="Rua / Avenida" />
+          </div>
+          <div>
+            <label>Número</label>
+            <input type="text" id="cad-end_numero" placeholder="Número" />
+          </div>
+          <div>
+            <label>Complemento</label>
+            <input type="text" id="cad-end_complemento" placeholder="Sala, bloco, etc." />
+          </div>
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label>Bairro</label>
+            <input type="text" id="cad-end_bairro" placeholder="Bairro" />
+          </div>
+          <div>
+            <label>Município</label>
+            <input type="text" id="cad-end_municipio" placeholder="Cidade" />
+          </div>
+          <div>
+            <label>UF</label>
+            <input type="text" id="cad-end_uf" maxlength="2" placeholder="UF" />
+          </div>
+          <div></div>
+        </div>
+
+        <div class="flex-between" style="margin-top:14px;">
+          <span class="page-sub">Após salvar, você pode ir na aba <strong>Edição</strong> para vincular contatos, se quiser.</span>
+          <button class="primary" id="cad-btn-salvar">Salvar fornecedor</button>
+        </div>
+
+        <div class="status" id="cad-status-salvar"></div>
+      </div>
+
+      <!-- TAB EDIÇÃO -->
+      <div class="tab-panel" id="tab-edicao" style="display:none;">
+        <div class="section-title">Edição e Vinculação</div>
+        <div class="section-sub">
+          Aqui você consulta um fornecedor existente pelo CNPJ, edita dados e vincula contatos já cadastrados no Bitrix.
+          <span class="badge-abainfo">Aba atual: Edição</span>
+        </div>
+
+        <label class="required">CNPJ do fornecedor já existente</label>
+        <div class="cnpj-row">
+          <input type="text" id="edit-cnpj" placeholder="00.000.000/0000-00" />
+          <button class="primary" id="edit-btn-consulta-cnpj">Buscar fornecedor</button>
+        </div>
+        <div class="status" id="edit-status-cnpj"></div>
+
+        <div class="summary-box" id="edit-resumo">
+          <div class="no-data">Nenhum fornecedor carregado. Digite um CNPJ acima e clique em <strong>Buscar fornecedor</strong>.</div>
+        </div>
+
+        <hr />
+
+        <div class="section-label-row">
+          <div>
+            <label>Dados do fornecedor</label>
+            <div class="section-sub" style="margin-bottom:4px;">
+              Qualquer alteração será aplicada diretamente no registro do CRM.
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label class="required">Razão Social</label>
+            <input type="text" id="edit-razaoSocial" />
+          </div>
+          <div>
+            <label>Nome Fantasia</label>
+            <input type="text" id="edit-nomeFantasia" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>E-mail</label>
+            <input type="email" id="edit-email" />
+          </div>
+          <div>
+            <label>Telefone</label>
+            <input type="text" id="edit-telefone" />
+          </div>
+        </div>
+
+        <label>Inscrição Estadual (IE)</label>
+        <div class="row">
+          <div>
+            <input type="text" id="edit-ie" />
+          </div>
+          <label class="checkbox-inline" style="margin-left: 12px; margin-top: 6px;">
+            <input type="checkbox" id="edit-sem-ie" />
+            Não possui IE / Isento
+          </label>
+        </div>
+
+        <hr />
+
+        <label>Endereço</label>
+        <div class="row-4">
+          <div>
+            <label>CEP</label>
+            <input type="text" id="edit-end_cep" />
+          </div>
+          <div>
+            <label>Logradouro</label>
+            <input type="text" id="edit-end_logradouro" />
+          </div>
+          <div>
+            <label>Número</label>
+            <input type="text" id="edit-end_numero" />
+          </div>
+          <div>
+            <label>Complemento</label>
+            <input type="text" id="edit-end_complemento" />
+          </div>
+        </div>
+
+        <div class="row-4">
+          <div>
+            <label>Bairro</label>
+            <input type="text" id="edit-end_bairro" />
+          </div>
+          <div>
+            <label>Município</label>
+            <input type="text" id="edit-end_municipio" />
+          </div>
+          <div>
+            <label>UF</label>
+            <input type="text" id="edit-end_uf" maxlength="2" />
+          </div>
+          <div></div>
+        </div>
+
+        <div class="flex-between" style="margin-top:14px;">
+          <span class="page-sub">Lembre de salvar antes de vincular contatos.</span>
+          <button class="primary" id="edit-btn-salvar">Salvar alterações</button>
+        </div>
+        <div class="status" id="edit-status-salvar"></div>
+
+        <hr />
+
+        <div class="section-label-row">
+          <div>
+            <label>Vincular contatos existentes</label>
+            <div class="section-sub" style="margin-bottom:4px;">
+              Busque contatos cadastrados no CRM e selecione quais devem ser vinculados a este fornecedor.
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Buscar contato</label>
+            <div class="flex-between">
+              <input type="text" id="edit-buscaContato" placeholder="Nome, e-mail ou telefone" />
+              <button class="secondary input-small" id="edit-btn-buscar-contatos">Buscar</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="contatos-list" id="edit-lista-contatos">
+          <div class="no-data">Nenhum contato carregado. Faça uma busca.</div>
+        </div>
+
+        <div class="flex-between" style="margin-top:10px;">
+          <span class="page-sub">Você pode marcar vários contatos ao mesmo tempo.</span>
+          <button class="primary" id="edit-btn-vincular-contatos">Vincular contatos selecionados</button>
+        </div>
+
+        <div class="status" id="edit-status-contatos"></div>
+      </div>
+
+      <!-- TAB STATUS -->
+      <div class="tab-panel" id="tab-status" style="display:none;">
+        <div class="section-title">Status / Logs</div>
+        <div class="section-sub">
+          Aqui você poderá acompanhar no futuro logs, histórico de sincronização e possíveis erros de integração.
+        </div>
+        <div class="summary-box">
+          <div class="summary-line">
+            <span class="summary-label">Status do módulo:</span> Em desenvolvimento.
+          </div>
+          <div class="summary-line">
+            <span class="summary-label">O que estará aqui?</span> Histórico de cadastros, edições, tentativas de vinculação
+            e mensagens de erro vindas do Bitrix/API do governo.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const apiBase = "https://fc1938d749a9.ngrok-free.app";
+
+    // ---------- TABS ----------
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-panel").forEach(p => p.style.display = "none");
+        document.getElementById(`tab-${tab}`).style.display = "block";
+      });
+    });
+
+    // ---------- ESTADO ----------
+    let cadastroCnpjExiste = false;
+    let cadastroFornecedorId = null; // (caso encontre duplicado, mas não deixa salvar)
+    let editFornecedorId = null;
+
+    // Vamos guardar os dados de CNPJ da Receita para usar no update
+    let editDadosCnpj = null;
+
+    // Desabilita todos os campos da aba Edição, exceto CNPJ + botão de busca
+    function initEdicaoState() {
+      const allSelectors = [
+        "#edit-razaoSocial",
+        "#edit-nomeFantasia",
+        "#edit-email",
+        "#edit-telefone",
+        "#edit-ie",
+        "#edit-sem-ie",
+        "#edit-end_cep",
+        "#edit-end_logradouro",
+        "#edit-end_numero",
+        "#edit-end_complemento",
+        "#edit-end_bairro",
+        "#edit-end_municipio",
+        "#edit-end_uf",
+        "#edit-buscaContato",
+        "#edit-btn-salvar",
+        "#edit-btn-buscar-contatos",
+        "#edit-btn-vincular-contatos",
+      ];
+
+      allSelectors.forEach((sel) => {
+        const el = document.querySelector(sel);
+        if (el) el.disabled = true;
+      });
+
+      // CNPJ de edição e botão de buscar SEMPRE ativos
+      const cnpjInput = document.getElementById("edit-cnpj");
+      const btnBuscar = document.getElementById("edit-btn-consulta-cnpj");
+      if (cnpjInput) cnpjInput.disabled = false;
+      if (btnBuscar) btnBuscar.disabled = false;
+    }
+
+    const editIeInput = document.getElementById("edit-ie");
+    const editSemIeCheckbox = document.getElementById("edit-sem-ie");
+
+    if (editSemIeCheckbox) {
+      editSemIeCheckbox.addEventListener("change", () => {
+        if (editSemIeCheckbox.checked) {
+          editIeInput.value = "";
+          editIeInput.disabled = true;
+        } else {
+          // Só reabilita se a edição já foi liberada pelo CNPJ
+          if (!document.getElementById("edit-btn-salvar").disabled) {
+            editIeInput.disabled = false;
+          }
+        }
+      });
+    }
+
+    // Depois que CNPJ foi validado na Receita e o fornecedor foi encontrado,
+    // só libera Telefone + IE + partes de contatos/salvar.
+    function enableEdicaoAfterCnpj() {
+      const enableSelectors = [
+        "#edit-email",
+        "#edit-telefone",
+        "#edit-ie",
+        "#edit-sem-ie",
+        "#edit-buscaContato",
+        "#edit-btn-buscar-contatos",
+        "#edit-btn-salvar",
+        "#edit-btn-vincular-contatos",
+      ];
+
+      enableSelectors.forEach((sel) => {
+        const el = document.querySelector(sel);
+        if (el) el.disabled = false;
+      });
+    }
+
+    // aplica bloqueio inicial assim que carrega o script
+    initEdicaoState();
+
+    // Helpers endereço (cadastro)
+    function preencherEnderecoCadastroFromCNPJ(data) {
+      document.getElementById("cad-end_logradouro").value = data.logradouro || "";
+      document.getElementById("cad-end_complemento").value = data.complemento || "";
+      document.getElementById("cad-end_bairro").value = data.bairro || "";
+      document.getElementById("cad-end_municipio").value = data.municipio || "";
+      document.getElementById("cad-end_uf").value = data.uf || "";
+      document.getElementById("cad-end_cep").value = data.cep || "";
+    }
+
+    function coletarEnderecoCadastro() {
+      return {
+        logradouro: document.getElementById("cad-end_logradouro").value,
+        complemento: document.getElementById("cad-end_complemento").value,
+        bairro: document.getElementById("cad-end_bairro").value,
+        municipio: document.getElementById("cad-end_municipio").value,
+        uf: document.getElementById("cad-end_uf").value,
+        cep: document.getElementById("cad-end_cep").value,
+      };
+    }
+
+    function coletarEnderecoEdicao() {
+      return {
+        logradouro: document.getElementById("edit-end_logradouro").value,
+        complemento: document.getElementById("edit-end_complemento").value,
+        bairro: document.getElementById("edit-end_bairro").value,
+        municipio: document.getElementById("edit-end_municipio").value,
+        uf: document.getElementById("edit-end_uf").value,
+        cep: document.getElementById("edit-end_cep").value,
+      };
+    }
+
+    // ---------- CADASTRO: CONSULTA CNPJ ----------
+    document.getElementById("cad-btn-consulta-cnpj").addEventListener("click", async () => {
+      const cnpj = document.getElementById("cad-cnpj").value.trim();
+      const status = document.getElementById("cad-status-cnpj");
+      status.className = "status";
+      status.textContent = "Consultando CNPJ na API do governo e verificando duplicidade...";
+
+      cadastroCnpjExiste = false;
+      cadastroFornecedorId = null;
+
+      if (!cnpj) {
+        status.textContent = "Informe um CNPJ para continuar.";
+        status.classList.add("error");
+        return;
+      }
+
+      try {
+        // Consulta CNPJ na API (Hub)
+        const respCnpj = await fetch(`${apiBase}/api/cnpj/${encodeURIComponent(cnpj)}`);
+        if (!respCnpj.ok) {
+          throw new Error("Erro ao consultar CNPJ");
+        }
+        const dados = await respCnpj.json();
+        console.log("dados CNPJ fornecedor:", dados);
+
+        document.getElementById("cad-razaoSocial").value = dados.razao_social || "";
+        document.getElementById("cad-nomeFantasia").value = dados.nome_fantasia || "";
+        document.getElementById("cad-ie").value = dados.ie || "";
+        preencherEnderecoCadastroFromCNPJ(dados);
+
+        // Verificar duplicidade
+        const respDup = await fetch(`${apiBase}/api/fornecedor/check-duplicidade`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ cnpj })
+        });
+        const dup = await respDup.json();
+
+        if (dup.exists) {
+          cadastroCnpjExiste = true;
+          cadastroFornecedorId = dup.company.ID;
+          status.textContent = "Este CNPJ já está cadastrado no Bitrix. Use a aba Edição para alterar ou vincular contatos.";
+          status.classList.add("error");
+        } else {
+          status.textContent = "CNPJ válido e ainda não cadastrado. Preencha os dados e clique em Salvar fornecedor.";
+          status.classList.add("ok");
+        }
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Erro ao consultar CNPJ ou duplicidade.";
+        status.classList.add("error");
+      }
+    });
+
+    // ---------- CADASTRO: SALVAR ----------
+    document.getElementById("cad-btn-salvar").addEventListener("click", async () => {
+      const status = document.getElementById("cad-status-salvar");
+      status.className = "status";
+      status.textContent = "Salvando fornecedor...";
+
+      const cnpj = document.getElementById("cad-cnpj").value.trim();
+      const razaoSocial = document.getElementById("cad-razaoSocial").value.trim();
+      const nomeFantasia = document.getElementById("cad-nomeFantasia").value.trim();
+      const email = document.getElementById("cad-email").value.trim();
+      const telefone = document.getElementById("cad-telefone").value.trim();
+      const ie = document.getElementById("cad-ie").value.trim();
+      const endereco = coletarEnderecoCadastro();
+
+      if (!cnpj || !razaoSocial) {
+        status.textContent = "CNPJ e Razão Social são obrigatórios.";
+        status.classList.add("error");
+        return;
+      }
+
+      if (cadastroCnpjExiste) {
+        status.textContent = "Não é possível salvar: este CNPJ já existe. Vá para a aba Edição.";
+        status.classList.add("error");
+        return;
+      }
+
+      const payload = {
+        cnpj,
+        ie,
+        razaoSocial,
+        nomeFantasia,
+        email,
+        telefone,
+        endereco
+      };
+
+      try {
+        const resp = await fetch(`${apiBase}/api/fornecedor/create`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          throw new Error(data.error || JSON.stringify(data));
+        }
+
+        status.textContent = "Fornecedor cadastrado com sucesso!";
+        status.classList.add("ok");
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Erro ao salvar fornecedor.";
+        status.classList.add("error");
+      }
+    });
+
+    // ---------- EDIÇÃO: RESUMO ----------
+    function atualizarResumoEdicao(tipo, company, cnpj, ieResumo) {
+      const box = document.getElementById("edit-resumo");
+      if (!company) {
+        box.innerHTML = '<div class="no-data">Nenhum fornecedor carregado.</div>';
+        return;
+      }
+
+      const ieFinal =
+        ieResumo ||
+        company.UF_CRM_1763136375 ||
+        company.UF_CRM_IE ||
+        "—";
+
+      box.innerHTML = `
+        <div class="summary-line">
+          <span class="summary-label">Status:</span>
+          <span class="${tipo === "existente" ? "tag-existe" : "tag-novo"}">
+            ${tipo === "existente" ? "Fornecedor encontrado no CRM" : "Fornecedor não encontrado"}
+          </span>
+        </div>
+        <div class="summary-line"><span class="summary-label">ID:</span> ${company.ID}</div>
+        <div class="summary-line"><span class="summary-label">Nome:</span> ${company.TITLE || "—"}</div>
+        <div class="summary-line"><span class="summary-label">CNPJ:</span> ${cnpj || "—"}</div>
+        <div class="summary-line"><span class="summary-label">IE:</span> ${ieFinal}</div>
+      `;
+    }
+
+    // ---------- EDIÇÃO: CONSULTA CNPJ / CARREGA FORNECEDOR ----------
+    document
+      .getElementById("edit-btn-consulta-cnpj")
+      .addEventListener("click", async () => {
+        const cnpj = document.getElementById("edit-cnpj").value.trim();
+        const status = document.getElementById("edit-status-cnpj");
+        status.className = "status";
+        status.textContent =
+          "Validando CNPJ na Receita e buscando fornecedor no Bitrix...";
+
+        // volta tudo pro estado travado
+        initEdicaoState();
+        editFornecedorId = null;
+        editDadosCnpj = null;
+
+        document.getElementById("edit-resumo").innerHTML =
+          '<div class="no-data">Carregando...</div>';
+
+        if (!cnpj) {
+          status.textContent = "Informe um CNPJ para continuar.";
+          status.classList.add("error");
+          document.getElementById("edit-resumo").innerHTML =
+            '<div class="no-data">Nenhum fornecedor carregado.</div>';
+          return;
+        }
+
+        try {
+          // 1) Consulta CNPJ na API (Hub)
+          const respCnpj = await fetch(
+            `${apiBase}/api/cnpj/${encodeURIComponent(cnpj)}`
+          );
+          if (!respCnpj.ok) {
+            throw new Error("CNPJ inválido ou erro na consulta da Receita.");
+          }
+          const dadosCnpj = await respCnpj.json();
+          editDadosCnpj = dadosCnpj;
+
+          // 2) Verifica se já existe fornecedor com esse CNPJ no Bitrix (apenas para saber se existe e pegar ID)
+          const respDup = await fetch(
+            `${apiBase}/api/fornecedor/check-duplicidade`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ cnpj }),
+            }
+          );
+          const dup = await respDup.json();
+
+          if (!dup.exists) {
+            status.textContent =
+              "Nenhum fornecedor encontrado com esse CNPJ. Use a aba Cadastro.";
+            status.classList.add("error");
+            atualizarResumoEdicao(
+              "novo",
+              {
+                ID: "—",
+                TITLE: dadosCnpj.razao_social || "",
+                UF_CRM_1763136375: "",
+              },
+              cnpj,
+              dadosCnpj.ie || ""
+            );
+            return;
+          }
+
+          // Temos fornecedor no Bitrix → só usamos o ID
+          editFornecedorId = dup.company.ID;
+
+          // 3) Preenche TODOS os campos de edição com dados da API (Hub)
+          const razaoSocialInput = document.getElementById("edit-razaoSocial");
+          const nomeFantasiaInput = document.getElementById("edit-nomeFantasia");
+          const emailInput = document.getElementById("edit-email");
+          const telInput = document.getElementById("edit-telefone");
+          const endCep = document.getElementById("edit-end_cep");
+          const endLogradouro = document.getElementById("edit-end_logradouro");
+          const endNumero = document.getElementById("edit-end_numero");
+          const endCompl = document.getElementById("edit-end_complemento");
+          const endBairro = document.getElementById("edit-end_bairro");
+          const endMunicipio = document.getElementById("edit-end_municipio");
+          const endUf = document.getElementById("edit-end_uf");
+
+          razaoSocialInput.value = dadosCnpj.razao_social || "";
+          nomeFantasiaInput.value = dadosCnpj.nome_fantasia || "";
+          emailInput.value = dadosCnpj.email || "";
+          telInput.value = dadosCnpj.telefone || "";
+
+          endLogradouro.value = dadosCnpj.logradouro || "";
+          endNumero.value = dadosCnpj.numero || "";
+          endCompl.value = dadosCnpj.complemento || "";
+          endBairro.value = dadosCnpj.bairro || "";
+          endMunicipio.value = dadosCnpj.municipio || "";
+          endUf.value = dadosCnpj.uf || "";
+          endCep.value = dadosCnpj.cep || "";
+
+          // IE vindo da API
+          const ieInput = document.getElementById("edit-ie");
+          const semIeChk = document.getElementById("edit-sem-ie");
+          const ieFromApi = dadosCnpj.ie || "";
+
+          ieInput.disabled = false;
+          ieInput.value = ieFromApi;
+
+          if (semIeChk) {
+            if (!ieFromApi) {
+              semIeChk.checked = true;
+              ieInput.value = "";
+              ieInput.disabled = true;
+            } else {
+              semIeChk.checked = false;
+              ieInput.disabled = false;
+            }
+          }
+
+          // 4) Atualiza resumo com dados da API
+          atualizarResumoEdicao(
+            "existente",
+            {
+              ID: editFornecedorId,
+              TITLE: dadosCnpj.razao_social || dup.company.TITLE || "",
+              UF_CRM_1763136375: ieFromApi,
+            },
+            cnpj,
+            ieFromApi
+          );
+
+          status.textContent = "Fornecedor carregado para edição (dados da base cadastral).";
+          status.classList.add("ok");
+
+          // 5) Libera telefone + IE + parte de contatos/salvar
+          enableEdicaoAfterCnpj();
+        } catch (err) {
+          console.error(err);
+          status.textContent =
+            "Erro ao validar CNPJ na API ou buscar fornecedor no Bitrix.";
+          status.classList.add("error");
+          document.getElementById("edit-resumo").innerHTML =
+            '<div class="no-data">Erro ao carregar fornecedor.</div>';
+        }
+      });
+
+    // ---------- EDIÇÃO: SALVAR ----------
+    document.getElementById("edit-btn-salvar").addEventListener("click", async () => {
+      const status = document.getElementById("edit-status-salvar");
+      status.className = "status";
+      status.textContent = "Salvando alterações...";
+
+      if (!editFornecedorId) {
+        status.textContent = "Nenhum fornecedor carregado. Busque pelo CNPJ primeiro.";
+        status.classList.add("error");
+        return;
+      }
+
+      const cnpj = document.getElementById("edit-cnpj").value.trim();
+      const razaoSocial = document.getElementById("edit-razaoSocial").value.trim();
+      const nomeFantasia = document.getElementById("edit-nomeFantasia").value.trim();
+      const email = document.getElementById("edit-email").value.trim();
+      const telefone = document.getElementById("edit-telefone").value.trim();
+      const semIe = document.getElementById("edit-sem-ie").checked;
+      const ie = semIe ? "" : document.getElementById("edit-ie").value.trim();
+
+      const endereco = coletarEnderecoEdicao();
+
+      if (!razaoSocial) {
+        status.textContent = "Razão Social é obrigatória.";
+        status.classList.add("error");
+        return;
+      }
+
+      const payload = {
+        id: editFornecedorId,
+        cnpj,
+        ie,
+        razaoSocial,
+        nomeFantasia,
+        email,
+        telefone,
+        endereco
+      };
+
+      try {
+        const resp = await fetch(`${apiBase}/api/fornecedor/update`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) {
+          throw new Error(data.error || JSON.stringify(data));
+        }
+
+        status.textContent = "Fornecedor atualizado com sucesso!";
+        status.classList.add("ok");
+        atualizarResumoEdicao("existente", {
+          ID: editFornecedorId,
+          TITLE: nomeFantasia || razaoSocial,
+          UF_CRM_1763136375: ie
+        }, cnpj, ie);
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Erro ao atualizar fornecedor.";
+        status.classList.add("error");
+      }
+    });
+
+    // ---------- EDIÇÃO: BUSCAR CONTATOS ----------
+    document.getElementById("edit-btn-buscar-contatos").addEventListener("click", async () => {
+      const termo = document.getElementById("edit-buscaContato").value.trim();
+      const listaDiv = document.getElementById("edit-lista-contatos");
+      const status = document.getElementById("edit-status-contatos");
+      status.className = "status";
+
+      if (!editFornecedorId) {
+        status.textContent = "Carregue um fornecedor primeiro (buscar CNPJ).";
+        status.classList.add("error");
+        return;
+      }
+
+      status.textContent = "Buscando contatos...";
+      listaDiv.innerHTML = "";
+
+      try {
+        const url = new URL(`${apiBase}/api/contatos`);
+        if (termo) url.searchParams.set("search", termo);
+
+        const resp = await fetch(url.toString());
+        const contatos = await resp.json();
+
+        if (!Array.isArray(contatos) || contatos.length === 0) {
+          listaDiv.innerHTML = '<div class="no-data">Nenhum contato encontrado.</div>';
+          status.textContent = "";
+          return;
+        }
+
+        contatos.forEach(c => {
+          const item = document.createElement("div");
+          item.className = "contato-item";
+
+          // coluna 1: checkbox
+          const checkWrap = document.createElement("div");
+          checkWrap.className = "contato-check";
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.value = c.ID;
+          checkWrap.appendChild(checkbox);
+
+          // coluna 2: infos
+          const info = document.createElement("div");
+          info.className = "contato-info";
+
+          const nome = `${c.NAME || ""} ${c.LAST_NAME || ""}`.trim();
+          const email = (c.EMAIL && c.EMAIL[0]?.VALUE) || "";
+          const phone = (c.PHONE && c.PHONE[0]?.VALUE) || "";
+
+          const nomeEl = document.createElement("div");
+          nomeEl.className = "contato-nome";
+          nomeEl.textContent = nome || "(sem nome)";
+
+          const emailEl = document.createElement("div");
+          emailEl.className = "contato-email";
+          emailEl.textContent = email || "sem e-mail";
+
+          const phoneEl = document.createElement("div");
+          phoneEl.className = "contato-phone";
+          phoneEl.textContent = phone || "sem telefone";
+
+          info.appendChild(nomeEl);
+          info.appendChild(emailEl);
+          info.appendChild(phoneEl);
+
+          item.appendChild(checkWrap);
+          item.appendChild(info);
+
+          listaDiv.appendChild(item);
+        });
+
+        status.textContent = "";
+      } catch (err) {
+        console.error(err);
+        listaDiv.innerHTML = '<div class="no-data">Erro ao buscar contatos.</div>';
+        status.textContent = "Erro ao buscar contatos.";
+        status.classList.add("error");
+      }
+    });
+
+    // ---------- EDIÇÃO: VINCULAR CONTATOS ----------
+    document.getElementById("edit-btn-vincular-contatos").addEventListener("click", async () => {
+      const status = document.getElementById("edit-status-contatos");
+      status.className = "status";
+
+      if (!editFornecedorId) {
+        status.textContent = "Carregue um fornecedor primeiro.";
+        status.classList.add("error");
+        return;
+      }
+
+      const selecionados = Array.from(
+        document.querySelectorAll("#edit-lista-contatos input[type=checkbox]:checked")
+      ).map(cb => cb.value);
+
+      if (selecionados.length === 0) {
+        status.textContent = "Selecione pelo menos um contato.";
+        status.classList.add("error");
+        return;
+      }
+
+      status.textContent = "Vinculando contatos...";
+      try {
+        const resp = await fetch(`${apiBase}/api/fornecedor/vincular-contatos`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ companyId: editFornecedorId, contactIds: selecionados })
+        });
+        const data = await resp.json();
+        if (!resp.ok || data.error) throw new Error(data.error || JSON.stringify(data));
+
+        status.textContent = "Contatos vinculados com sucesso!";
+        status.classList.add("ok");
+      } catch (err) {
+        console.error(err);
+        status.textContent = "Erro ao vincular contatos.";
+        status.classList.add("error");
+      }
+    });
+
+  </script>
+</body>
+
+</html>
